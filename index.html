@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Doomscroll to Profit × Jammie AI • Multiplayer Marketing Duel</title>
+  <meta name="description" content="What if doomscrolling made your brand money? Keep scrolling. It gets profitable. Ready to ship. Multiplayer founder challenge powered by Jammie AI." />
+  <meta property="og:title" content="What if doomscrolling made your brand money? | Jammie AI" />
+  <meta property="og:description" content="Keep scrolling. It gets profitable. Ready to ship. Race founders in 30 seconds and see what Jammie AI ships for your brand." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#FCF7EB" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header class="navbar-wrap">
+    <div class="navbar">
+      <a href="./" id="brand-home-link" class="brand" aria-label="Jammie AI Home">
+        <img src="./assets/jammie-mascot.png" alt="Jammie Mascot" class="brand-mascot-icon" />
+        <img id="jammie-logo-img" src="./assets/jammie-logo.png" alt="Jammie AI" class="brand-logo" />
+        <span class="brand-sep"></span>
+        <span class="brand-pill">Doomscroll → Profit</span>
+      </a>
+
+      <div class="nav-actions">
+        <span id="hop-pill" class="hop-pill hidden" title="Viral challenge hop depth">Hop #1</span>
+        <button id="btn-sound-toggle" class="btn-nav-ghost" type="button">Sound: On</button>
+        <button id="btn-nav-stats" class="btn-nav-ghost" type="button">K-Factor</button>
+        <button id="btn-nav-waitlist" class="btn-nav-cta" type="button">Join Waitlist →</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-main" class="page-container" aria-live="polite"></main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand-col">
+        <img src="./assets/jammie-logo.png" alt="Jammie AI" class="footer-logo" />
+        <p class="footer-tagline">What if doomscrolling made your brand money? Keep scrolling. It gets profitable. Ready to ship.</p>
+      </div>
+      <div class="footer-links-col">
+        <a href="https://jammie.ai/" target="_blank" rel="noopener noreferrer">jammie.ai ↗</a>
+        <a href="https://demo.jammie.ai/" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>
+        <a href="https://jammie.ai/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+        <a href="mailto:toast@jammie.ai">toast@jammie.ai</a>
+        <button id="btn-open-stats" class="footer-telemetry-btn" type="button">Viral Telemetry</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Jammie Waitlist Modal -->
+  <div id="waitlist-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="waitlist-modal-title">
+    <div class="modal-card">
+      <button id="btn-close-waitlist" class="modal-close" type="button" aria-label="Close modal">✕</button>
+      <div class="modal-logo-row">
+        <img src="./assets/jammie-mascot.png" alt="Jammie Mascot" class="brand-mascot-icon" />
+        <img src="./assets/jammie-logo.png" alt="Jammie AI" class="modal-logo" />
+        <span class="badge badge-gold">Early Founder Waitlist</span>
+      </div>
+      <h2 id="waitlist-modal-title" class="modal-title">Join Jammie's Waitlist</h2>
+      <p class="modal-sub">Jammie does the boring bits of marketing, so your brand can bring the madness. Get ready-to-ship ads, reels &amp; retention flows every morning.</p>
+      <div class="ref-chip-row">
+        <span>Referral Attribution</span>
+        <code id="modal-ref-code">JAMMIE-VIRAL-01</code>
+      </div>
+      <form id="waitlist-form" class="modal-form">
+        <label class="field-group">
+          <span>Your Name</span>
+          <input id="wl-name" type="text" placeholder="e.g. Dhruv" required maxlength="40" />
+        </label>
+        <label class="field-group">
+          <span>Brand or Store Name</span>
+          <input id="wl-brand" type="text" placeholder="e.g. ChaiCraft" required maxlength="40" />
+        </label>
+        <label class="field-group">
+          <span>Work or Brand Email</span>
+          <input id="wl-email" type="email" placeholder="founder@yourbrand.com" required maxlength="80" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">Reserve Waitlist Spot →</button>
+      </form>
+      <p id="waitlist-success-msg" class="waitlist-success hidden"></p>
+      <p class="modal-footnote">Nothing ships without your approval • <a href="https://jammie.ai/" target="_blank" rel="noopener noreferrer">jammie.ai</a></p>
+    </div>
+  </div>
+
+  <!-- Viral K-Factor Telemetry Modal -->
+  <div id="stats-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title">
+    <div class="modal-card">
+      <button id="btn-close-stats" class="modal-close" type="button" aria-label="Close modal">✕</button>
+      <span class="badge badge-gold" style="margin-bottom: 10px;">Viral Growth Telemetry</span>
+      <h2 id="stats-modal-title" class="modal-title">K-Factor &amp; Funnel Tracker</h2>
+      <p class="modal-sub"><code>K = (Shares per Player) × (Duel Conversion)</code>. Every shared link embeds a live Ghost run + Squad Leaderboard with zero backend required.</p>
+      <div class="stats-grid" id="stats-grid"></div>
+      <button id="btn-reset-stats" class="btn btn-soft btn-full" type="button">Reset Local Counters</button>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
