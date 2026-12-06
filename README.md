@@ -1,30 +1,23 @@
-# Doomscroll to Profit × Jammie AI
+# Marketing Mayhem × Jammie.AI — Backend & Multiplayer Edition
 
-> **"What if doomscrolling made your brand money? Keep scrolling. It gets profitable. Ready to ship."**
+Built around [Radha-1024/Axiom](https://github.com/Radha-1024/Axiom.git) with a persistent Node.js backend, Socket.io real-time multiplayer sync, and an initial-stage **PLAY MULTIPLAYER** entry button.
 
-A multiplayer viral growth game built for **brand founders and marketers** to experience **Jammie AI** (*it does the boring bits of marketing, so your brand can bring the madness*) and join the waitlist.
+## What's Included
 
-## Key Features
+1. **Initial-Stage Multiplayer Entry** ([index.html](index.html))
+   - `#screen-intro` features both **`PLAY NOW`** (Solo 15s Sprint + Jammie Lifeline) and **`PLAY MULTIPLAYER`** (`#btn-intro-multiplayer`) right on the opening screen.
+   - `?room=CODE` invite links jump directly into the Multiplayer Lobby (`#screen-mp-lobby`) with inline nickname setup.
+2. **Waitlist & Referral Integrity Backend** ([backend/waitlistStore.js](backend/waitlistStore.js), [server.js](server.js))
+   - `POST /api/waitlist`: Email deduplication, deterministic referral codes, self-referral & same-device anti-cheat guards, and atomic JSON persistence (`data/waitlist.json`).
+   - `GET /api/waitlist/stats` & `GET /api/health`.
+3. **Socket.io Real-Time Multiplayer Backend** ([backend/mpRooms.js](backend/mpRooms.js), [server.js](server.js))
+   - Handles room creation (`mp:create`), joining (`mp:join`), nickname updates (`mp:rename`), match start (`mp:start`), low-latency position/jam/Jammie state relay (`mp:msg`), host reassignment on disconnect, and empty room cleanup.
 
-1. **Upgraded 7-Character Marketing Squad (`characters.js`)**:
-   - **Creator (Founder)** & **Rival Founder** avatars
-   - **Jammie AI** (crowned strawberry mascot that drops in for 2.5×–5× Profit Override)
-   - **5 Distinct Marketing Task Characters**: `CONTENT` (Hook Surge magnet), `ENGAGEMENT` (Focus Shield), `FOLLOWERS` (Pickup Magnet), `CAMPAIGNS` (Trap-Clearing Ad Blast), and `CUSTOMERS` (High-Ticket Checkout MRR)
-2. **3 Multiplayer Modes (`multiplayer.js` + `viralCodec.js`)**:
-   - **Viral Ghost Duel (`?duel=`)**: Stateless Base64 URLs embed your exact live movement Ghost + deterministic feed seed + multi-hop Squad Leaderboard (`Hop #1 → #2 → #3...`).
-   - **Live 2P Room (`?room=CODE`)**: Real-time WebRTC P2P (PeerJS) + instant `BroadcastChannel` local tab sync.
-   - **2P Same-Screen Desk Duel**: `WASD + Shift` vs `Arrow Keys + Enter`.
-3. **End-of-Game 9:16 Instagram Story Studio (`storyCard.js`)**:
-   - Generates a crisp **`1080×1920` Instagram Story PNG** featuring your Brand Name, MRR yield, Multiplayer Duel verdict, all 7 squad characters, the Jammie tagline, and a dedicated Link Sticker drop zone — with 1-click Web Share handoff + PNG download + caption copy.
-4. **Interactive "Ready to Ship" Preview & Referral Waitlist (`config.js` + `app.js`)**.
-
-## Run & Test Locally
+## Run & Test
 
 ```bash
-# Run unit tests
-node --test tests/game.test.mjs
-
-# Serve locally
-python3 -m http.server 8090
+npm install
+npm test
+npm start
 ```
-# new_jammie
+# making_backend
