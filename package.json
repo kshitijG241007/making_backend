@@ -1,0 +1,14 @@
+{
+  "name": "marketing-mayhem-jammie-backend",
+  "version": "1.0.0",
+  "description": "Backend server (Waitlist API + Socket.io Multiplayer) for Marketing Mayhem by Team Axiom × Jammie.AI",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/backend.test.mjs"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.1"
+  }
+}

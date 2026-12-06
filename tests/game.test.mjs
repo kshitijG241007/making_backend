@@ -13,6 +13,21 @@ import {
 } from '../viralCodec.js';
 import { TASK_DEFS } from '../characters.js';
 import { JAMMIE_CONFIG, getJammieWaitlistUrl, getShareableGameUrl } from '../config.js';
+import {
+  generatePlaygroundCode,
+  normalizeRoomCode,
+  createRoomState,
+  addPlayerToRoom,
+  removePlayerFromRoom,
+  transitionRoomState,
+  canJoinRoom
+} from '../features/multiplayer/roomSync.js';
+import {
+  stepBallPhysics,
+  checkJemmyCapture,
+  checkPlayerTag,
+  computeStandings
+} from '../features/multiplayer/gameLogic.js';
 
 test('TASK_DEFS includes all 5 marketing squad task characters', () => {
   const ids = TASK_DEFS.map((t) => t.id);
@@ -84,4 +99,56 @@ test('classifyFounderResult, formatMrr & buildBrandReadyDrops personalize brand 
   assert.equal(JAMMIE_CONFIG.whatsappShareTarget, 5);
   assert.ok(getShareableGameUrl().startsWith('https://'));
   assert.equal(getJammieWaitlistUrl(2, 'GlowLab'), '#jammie-waitlist');
+});
+
+test('Jemmy Playground room lifecycle, host migration, and FINISHED join guard work cleanly', () => {
+  const code = generatePlaygroundCode(() => 0.1);
+  assert.ok(code.startsWith('JEM-'));
+  assert.equal(normalizeRoomCode('492'), 'JEM-492');
+
+  let room = createRoomState(code, { id: 'p1', name: 'Dhruv', brand: 'ChaiCraft' });
+  assert.equal(room.status, 'LOBBY');
+  assert.equal(room.players.length, 1);
+
+  const joinRes = addPlayerToRoom(room, { id: 'p2', name: 'Aarav', brand: 'GlowLab' });
+  assert.equal(joinRes.joined, true);
+  room = joinRes.room;
+  assert.equal(room.players.length, 2);
+
+  // Host leaves -> p2 becomes new Host automatically
+  const leaveRes = removePlayerFromRoom(room, 'p1');
+  assert.equal(leaveRes.hostChanged, true);
+  assert.equal(leaveRes.newHostId, 'p2');
+  assert.equal(leaveRes.room.players[0].isHost, true);
+
+  // Empty room cleanup when last player leaves
+  const emptyRes = removePlayerFromRoom(leaveRes.room, 'p2');
+  assert.equal(emptyRes.room, null);
+
+  // Block joins once match is FINISHED
+  const active = transitionRoomState(room, 'ACTIVE');
+  const finished = transitionRoomState(active, 'FINISHED');
+  assert.equal(finished.status, 'FINISHED');
+  assert.equal(canJoinRoom(finished).ok, false);
+});
+
+test('Jemmy Lifeline ball physics, capture advantage, player tagging & podium standings', () => {
+  const bounced = stepBallPhysics({ x: 710, y: 240, vx: 200, vy: 0, active: true }, 0.1, 720, 480, 24);
+  assert.ok(bounced.vx < 0);
+
+  const players = [
+    { id: 'p1', name: 'Dhruv', x: 360, y: 240, vx: 200, vy: 0, catches: 1, hasJemmy: false, tagCooldown: 0 },
+    { id: 'p2', name: 'Aarav', x: 370, y: 242, vx: 0, vy: 0, catches: 2, hasJemmy: false, tagCooldown: 0 }
+  ];
+  const catcher = checkJemmyCapture(players, { x: 362, y: 241, active: true, capturedBy: null }, 40);
+  assert.equal(catcher.id, 'p1');
+
+  const tags = checkPlayerTag(players);
+  assert.equal(tags.length, 1);
+  assert.equal(tags[0].taggerId, 'p1');
+
+  players[0].hasJemmy = true;
+  const standings = computeStandings(players);
+  assert.equal(standings[0].id, 'p1');
+  assert.equal(standings[0].score, 4); // 1 catch + 3 Jemmy advantage
 });

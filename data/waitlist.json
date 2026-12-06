@@ -1,0 +1,21 @@
+{
+  "emails": {
+    "kshitij24102007@gmail.com": {
+      "name": "Kshitij Gaikwad",
+      "email": "kshitij24102007@gmail.com",
+      "referralCode": "KSHIT669",
+      "referredBy": null,
+      "deviceId": "AXM-JGGY",
+      "completedChallenge": true,
+      "soloScore": 1,
+      "createdAt": "2026-12-06T05:42:18.811Z"
+    }
+  },
+  "referrers": {
+    "KSHIT669": {
+      "ownerEmail": "kshitij24102007@gmail.com",
+      "ownerDeviceId": "AXM-JGGY",
+      "referredEmails": []
+    }
+  }
+}

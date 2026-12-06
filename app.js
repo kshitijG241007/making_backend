@@ -26,6 +26,8 @@ import {
 import { DoomscrollEngine } from './gameEngine.js';
 import { RoomConnection, generateRoomCode } from './multiplayer.js';
 import { generateIgStoryPng, dataUrlToPngFile } from './storyCard.js';
+import { JemmyPlaygroundController } from './features/multiplayer/playgroundUI.js';
+import { normalizeRoomCode } from './features/multiplayer/roomSync.js';
 
 const STATS_KEY = 'jammie_doomscroll_stats_v1';
 
@@ -62,7 +64,8 @@ const state = {
   lastResult: null,
   duelShareUrl: '',
   igStoryDataUrl: '',
-  shippedDrops: {}
+  shippedDrops: {},
+  playgroundCtrl: null
 };
 
 function loadStats() {
@@ -159,7 +162,29 @@ function openWaitlistModal(prefillBrand = '', prefillFounder = '') {
   if (prefillFounder && !wlName.value) wlName.value = prefillFounder;
   if (prefillBrand && !wlBrand.value) wlBrand.value = prefillBrand;
   waitlistSuccessMsg.classList.add('hidden');
+  document.getElementById('waitlist-post-cta')?.classList.add('hidden');
+  waitlistForm?.classList.remove('hidden');
   waitlistModal.classList.remove('hidden');
+}
+
+function openPlayground(prefillCode = '') {
+  if (state.engine) {
+    state.engine.destroy();
+    state.engine = null;
+  }
+  if (state.playgroundCtrl) {
+    state.playgroundCtrl.destroy();
+  }
+  state.screen = 'playground';
+  state.playgroundCtrl = new JemmyPlaygroundController(appMain, {
+    playerName: state.founder,
+    brandName: state.brand,
+    prefillCode,
+    onToast: showToast,
+    onBackToWaitlist: () => openWaitlistModal(state.brand, state.founder),
+    onBackToSolo: () => renderLobby()
+  });
+  state.playgroundCtrl.renderEntry();
 }
 
 function renderLobby() {
@@ -954,6 +979,10 @@ function bindGlobalModals() {
     if (state.engine) state.engine.setMuted(state.muted);
   });
 
+  document.getElementById('btn-nav-playground')?.addEventListener('click', () => {
+    openPlayground('');
+  });
+
   document.getElementById('btn-nav-waitlist')?.addEventListener('click', () => {
     openWaitlistModal(state.brand, state.founder);
   });
@@ -966,6 +995,8 @@ function bindGlobalModals() {
     const name = document.getElementById('wl-name').value.trim();
     const brand = document.getElementById('wl-brand').value.trim();
     const email = document.getElementById('wl-email').value.trim();
+    state.founder = name || state.founder;
+    state.brand = brand || state.brand;
     bumpStat('waitlistSignups');
 
     const url = getJammieWaitlistUrl(state.lastResult?.hop || 1, brand);
@@ -974,8 +1005,15 @@ function bindGlobalModals() {
     }
     waitlistSuccessMsg.textContent = `Spot reserved for ${name} (${brand}) under ${email} • Ref: ${JAMMIE_CONFIG.referralCode}`;
     waitlistSuccessMsg.classList.remove('hidden');
+    waitlistForm.classList.add('hidden');
+    document.getElementById('waitlist-post-cta')?.classList.remove('hidden');
     fireConfetti();
     showToast('Welcome to Jammie AI Waitlist!');
+  });
+
+  document.getElementById('btn-post-waitlist-multiplayer')?.addEventListener('click', () => {
+    waitlistModal.classList.add('hidden');
+    openPlayground('');
   });
 
   const openStats = () => {
@@ -999,6 +1037,13 @@ function boot() {
   const params = new URLSearchParams(window.location.search);
   const duelToken = params.get('duel');
   const roomParam = params.get('room');
+  const playgroundParam = params.get('playground');
+
+  if (playgroundParam) {
+    onJammieMascotReady(() => {});
+    openPlayground(normalizeRoomCode(playgroundParam));
+    return;
+  }
 
   if (duelToken) {
     const decoded = decodeDuelPayload(duelToken);
